@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUNSPIRE HEDGE — Daylight Maze of the Turning Sun Gates</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;background:linear-gradient(180deg,#8fd8ff 0%,#c9f0ff 34%,#fff3cf 72%,#ffe9ad 100%);color:#23401f;height:100vh;overflow:hidden}
+#app{height:100vh;display:grid;grid-template-columns:1fr 348px;gap:14px;padding:14px 16px;max-width:1400px;margin:0 auto}
+#stage{position:relative;background:linear-gradient(180deg,#bdeaff,#fff7dc);border:5px solid #ffffff;border-radius:26px;box-shadow:0 14px 34px rgba(70,110,40,.28);overflow:hidden;display:flex;flex-direction:column}
+#topbar{display:flex;align-items:center;gap:14px;padding:10px 18px 6px}
+#topbar h1{font-size:31px;letter-spacing:.5px;color:#1d5c2e;text-shadow:0 2px 0 #fff}
+#topbar .sub{font-size:15px;font-weight:700;color:#8a5a00}
+#levelPill{margin-left:auto;background:#ffcf3f;border:3px solid #fff;border-radius:999px;padding:6px 16px;font-size:18px;font-weight:900;color:#6b4300;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+#mazeWrap{flex:1;display:flex;align-items:center;justify-content:center;padding:2px 14px 12px;min-height:0}
+canvas#maze{width:100%;height:100%;max-height:578px;border-radius:18px}
+#banner{position:absolute;left:50%;top:74px;transform:translateX(-50%) scale(.9);background:#ffcf3f;color:#5c3a00;border:4px solid #fff;border-radius:999px;padding:9px 26px;font-size:24px;font-weight:900;letter-spacing:.5px;box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;z-index:5}
+#banner.show{opacity:1;transform:translateX(-50%) scale(1)}
+#side{display:flex;flex-direction:column;gap:8px;min-height:0}
+.card{background:rgba(255,255,255,.92);border:4px solid #fff;border-radius:18px;box-shadow:0 10px 22px rgba(70,110,40,.20);padding:8px 13px}
+#stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.stat b{display:block;font-size:22px;color:#1d5c2e;line-height:1.05}
+.stat span{font-size:12px;font-weight:900;letter-spacing:1px;color:#7a8a72}
+#hearts{font-size:23px;letter-spacing:3px;color:#ff4d6d;text-shadow:0 2px 0 #ffd6de;line-height:1}
+#hearts .lost{color:#d8d8d8;text-shadow:none}
+#keysRow{display:flex;align-items:center;gap:8px}
+#keysRow .lbl{font-size:16px;font-weight:900;color:#8a5a00}
+.keyIcon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:#e9e4d2;color:#b9b09a;border:3px solid #fff;box-shadow:inset 0 0 0 2px #d8d0b8}
+.keyIcon.got{background:radial-gradient(circle at 35% 30%,#fff3a6,#ffcf3f 65%,#f39c12);color:#7a4d00;box-shadow:0 4px 10px rgba(243,156,18,.5)}
+#portalState{margin-left:auto;font-size:14px;font-weight:900;padding:6px 10px;border-radius:999px;background:#ffe1e1;color:#a33}
+#portalState.open{background:#d9ffd9;color:#177245}
+#gateCard{background:linear-gradient(135deg,#fff8dc,#ffe9a8)}
+#gateCard h3{font-size:17px;color:#7a4d00}
+#gateBarOuter{height:16px;background:#fff;border-radius:999px;border:2px solid #e8c766;margin-top:6px;overflow:hidden}
+#gateBar{height:100%;background:repeating-linear-gradient(45deg,#ffb703,#ffb703 12px,#ffcf3f 12px,#ffcf3f 24px);transition:width .25s}
+#gateText{font-size:15px;font-weight:800;color:#6b4300;margin-top:5px}
+#chartCard{padding:9px 14px}
+#chartCard h3{font-size:14px;white-space:nowrap;letter-spacing:1px;color:#1d5c2e}
+canvas#chart{width:100%;height:76px;display:block}
+#legend{font-size:13.5px;font-weight:700;line-height:1.38;color:#33512e}
+#legend h3{font-size:15px;letter-spacing:1px;color:#1d5c2e;margin-bottom:2px}
+.dot{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+#controls{display:flex;gap:10px;align-items:center}
+button{font-family:inherit;cursor:pointer;border:3px solid #fff;border-radius:14px;font-weight:900;box-shadow:0 5px 12px rgba(0,0,0,.18);transition:transform .08s}
+button:active{transform:scale(.95)}
+.btn{background:#2fa84f;color:#fff;font-size:15px;padding:7px 13px}
+.btn.gold{background:#ffb703;color:#5c3a00}
+#dpad{margin-left:auto;display:grid;grid-template-columns:38px 38px 38px;grid-template-rows:30px 30px;gap:4px}
+#dpad button{background:#fff;color:#1d5c2e;font-size:18px;border-color:#cfe8cf;padding:0}
+#dpad .up{grid-column:2}#dpad .left{grid-column:1;grid-row:2}#dpad .down{grid-column:2;grid-row:2}#dpad .right{grid-column:3;grid-row:2}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(120,200,255,.88),rgba(255,243,207,.94));padding:20px}
+.overlay.hidden{display:none}
+.panel{background:rgba(255,255,255,.96);border:6px solid #fff;border-radius:32px;box-shadow:0 24px 60px rgba(60,100,40,.35);max-width:980px;width:100%;padding:26px 40px 30px;text-align:center;max-height:96vh}
+.panel .kicker{font-size:16px;font-weight:900;letter-spacing:4px;color:#f39c12}
+.panel h2{font-size:66px;line-height:1.02;color:#1d5c2e;letter-spacing:1px;text-shadow:0 3px 0 #d9ffd9}
+.panel h2 .gold{color:#f39c12;text-shadow:0 3px 0 #fff0bf}
+.panel .tag{font-size:21px;font-weight:800;color:#6b7d63;margin:6px 0 14px}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 18px}
+.how div{background:#fff8dc;border:3px solid #ffe9a8;border-radius:18px;padding:12px 10px;font-size:15px;font-weight:700;color:#4a5d43;line-height:1.35}
+.how .ic{font-size:36px;display:block;margin-bottom:5px}
+.how b{color:#1d5c2e;display:block;font-size:16px}
+.bigBtn{background:linear-gradient(180deg,#3ecf6a,#1f9d4d);color:#fff;font-size:27px;padding:14px 52px;border-radius:999px;border-width:4px}
+.keysHint{margin-top:12px;font-size:15px;font-weight:800;color:#7a8a72}
+.stars{font-size:64px;color:#ffb703;text-shadow:0 4px 0 #ffe9a8;letter-spacing:10px;line-height:1.1}
+.scoreGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 20px}
+.scoreGrid div{background:#eefbef;border:3px solid #c9efc9;border-radius:18px;padding:12px}
+.scoreGrid b{display:block;font-size:32px;color:#1d5c2e}
+.scoreGrid span{font-size:13px;font-weight:900;letter-spacing:1px;color:#7a8a72}
+@media(max-width:900px){#app{grid-template-columns:1fr}#side{display:none}.panel h2{font-size:42px}.how{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div id="app">
+ <section id="stage">
+  <div id="topbar"><div><h1>☀ SUNSPIRE HEDGE</h1><div class="sub">Daylight Maze of the Turning Sun Gates</div></div>
+  <div id="levelPill">LEVEL 1 · DAWN GARDEN</div></div>
+  <div id="banner">☀ SUN GATES TURNED! ☀</div>
+  <div id="mazeWrap"><canvas id="maze" width="900" height="620"></canvas></div>
+ </section>
+ <aside id="side">
+  <div class="card" id="stats">
+    <div class="stat"><b id="steps">0</b><span>STEPS</span></div>
+    <div class="stat"><b id="timer">0:00</b><span>TIME</span></div>
+    <div class="stat"><b id="score">0</b><span>SCORE</span></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px"><div id="hearts">♥♥♥</div>
+    <div style="font-size:14px;font-weight:900;color:#7a8a72">HEARTS<br><span style="color:#c0392b">avoid Thorn Sprites!</span></div></div>
+    <div id="keysRow" style="margin-top:8px"><span class="lbl">SUN-KEYS</span>
+      <div class="keyIcon" id="k0">☀</div><div class="keyIcon" id="k1">☀</div><div class="keyIcon" id="k2">☀</div>
+      <span id="portalState">🔒 PORTAL LOCKED</span></div>
+  </div>
+  <div class="card" id="gateCard"><h3>☀ SUN GATES TURN EVERY 12 STEPS</h3>
+    <div id="gateBarOuter"><div id="gateBar" style="width:100%"></div></div>
+    <div id="gateText">Gates turn in 12 steps — gold gates OPEN, barred gates CLOSED</div></div>
+  <div class="card" id="chartCard"><h3>🗺 GARDEN CHART — fills as you explore</h3><canvas id="chart" width="600" height="200"></canvas></div>
+  <div class="card" id="legend"><h3>LEGEND</h3>
+    <div><span class="dot" style="background:#ffb703"></span><b>Sun-Key</b> — collect all 3</div>
+    <div><span class="dot" style="background:#ffcf3f"></span><b>Sun Gate</b> — opens / closes every 12 steps</div>
+    <div><span class="dot" style="background:#8e44ad"></span><b>Thorn Sprite</b> — touch = lose a heart</div>
+    <div><span class="dot" style="background:#00b8d9"></span><b>Exit Portal</b> — unlocks with 3 keys</div>
+  </div>
+  <div class="card" id="controls">
+    <div style="display:flex;flex-direction:column;gap:7px">
+      <button class="btn" id="restartBtn">↻ Restart</button>
+      <button class="btn gold" id="hintBtn">★ Hint path</button>
+    </div>
+    <div id="dpad">
+      <button class="up" data-dir="0,-1">▲</button><button class="left" data-dir="-1,0">◀</button>
+      <button class="down" data-dir="0,1">▼</button><button class="right" data-dir="1,0">▶</button>
+    </div>
+  </div>
+ </aside>
+</div>
+
+<div class="overlay" id="titleOverlay"><div class="panel">
+  <div class="kicker">☀ A BRIGHT DAYLIGHT MAZE ADVENTURE ☀</div>
+  <h2>SUNSPIRE <span class="gold">HEDGE</span></h2>
+  <div class="tag">Daylight Maze of the Turning Sun Gates — 3 gardens, 3 sun-keys each, one glowing way out!</div>
+  <div class="how">
+    <div><span class="ic">☀️</span><b>1 · COLLECT 3 SUN-KEYS</b>Golden keys hide deep in the hedge. Grab all three to unlock the portal.</div>
+    <div><span class="ic">🚪</span><b>2 · SUN GATES TURN</b>Every 12 steps the golden gates flip open ↔ closed. Watch the countdown!</div>
+    <div><span class="ic">🌵</span><b>3 · DODGE THORN SPRITES</b>Purple sprites patrol the paths. A touch costs 1 of your 3 hearts.</div>
+    <div><span class="ic">🌀</span><b>4 · ESCAPE THE PORTAL</b>Reach the glowing blue portal with all 3 keys. Faster + fewer steps = more stars!</div>
+  </div>
+  <button class="bigBtn" id="playBtn">▶ &nbsp;START EXPLORING</button>
+  <div class="keysHint">Move: Arrow keys / WASD &nbsp;·&nbsp; Click any path to walk there &nbsp;·&nbsp; On-screen arrows work too</div>
+</div></div>
+
+<div class="overlay hidden" id="winOverlay"><div class="panel">
+  <div class="kicker">☀ GARDEN CLEARED ☀</div>
+  <h2 id="winTitle">YOU <span class="gold">ESCAPED!</span></h2>
+  <div class="stars" id="winStars">★★★</div>
+  <div class="tag" id="winTag">All 3 sun-keys collected — the portal sang you home.</div>
+  <div class="scoreGrid">
+    <div><b id="wScore">0</b><span>SCORE</span></div>
+    <div><b id="wSteps">0</b><span>STEPS</span></div>
+    <div><b id="wTime">0:00</b><span>TIME</span></div>
+    <div><b id="wHearts">♥♥♥</b><span>HEARTS LEFT</span></div>
+  </div>
+  <button class="bigBtn" id="nextBtn">NEXT GARDEN ▶</button>
+  <div class="keysHint"><button class="btn gold" id="againBtn" style="font-size:17px;padding:9px 24px">↻ Play this garden again</button></div>
+</div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const LEVELS=[{name:"DAWN GARDEN",w:11,h:8,sprites:2},{name:"NOON TERRACE",w:13,h:9,sprites:3},{name:"GOLDEN SPIRE",w:15,h:10,sprites:4}];
+const GATE_PERIOD=12;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let level=0,seedBase=20261213,cells=[],W=0,H=0,hero={x:0,y:0},start={x:0,y:0},portal={x:0,y:0};
+let keys=[],sprites=[],gates=[],steps=0,hearts=3,score=0,totalScore=0,seconds=0,timerId=null,playing=false;
+let gatePhase=0,explored=new Set(),hintPath=[],hintUntil=0,walkQueue=[],walkTimer=null,invuln=0,animT=0;
+const key2=(x,y)=>x+","+y;
+function genMaze(w,h,rng){
+  const c=[];for(let y=0;y<h;y++){c.push([]);for(let x=0;x<w;x++)c[y].push({x,y,walls:[1,1,1,1],vis:false})} // N E S W
+  const stack=[c[0][h-1]];c[0][h-1].vis=true;const D=[[0,-1,0,2],[1,0,1,3],[0,1,2,0],[-1,0,3,1]];
+  while(stack.length){const cur=stack[stack.length-1];const opts=[];
+    for(const[dx,dy,wi,oi]of D){const nx=cur.x+dx,ny=cur.y+dy;if(nx>=0&&ny>=0&&nx<w&&ny<h&&!c[ny][nx].vis)opts.push([c[ny][nx],wi,oi])}
+    if(!opts.length){stack.pop();continue}
+    const[nxt,wi,oi]=opts[Math.floor(rng()*opts.length)];cur.walls[wi]=0;nxt.walls[oi]=0;nxt.vis=true;stack.push(nxt)}
+  // knock out a few extra walls for loops (nicer patrols + gate choices)
+  let extra=Math.floor(w*h/14);
+  while(extra-->0){const x=1+Math.floor(rng()*(w-2)),y=1+Math.floor(rng()*(h-2));const d=D[Math.floor(rng()*4)];
+    const nx=x+d[0],ny=y+d[1];if(nx>=0&&ny>=0&&nx<w&&ny<h){c[y][x].walls[d[2]]=0;c[ny][nx].walls[d[3]]=0}}
+  return c;
+}
+function gateAt(x,y,nx,ny){return gates.find(g=>(g.x===x&&g.y===y&&g.nx===nx&&g.ny===ny)||(g.x===nx&&g.y===ny&&g.nx===x&&g.ny===y))}
+function gateOpen(g){return (g.group===gatePhase)}
+function neighbors(x,y,ignoreGates){
+  const D=[[0,-1,0],[1,0,1],[0,1,2],[-1,0,3]],out=[];
+  for(const[dx,dy,wi]of D){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;
+    if(cells[y][x].walls[wi])continue;
+    if(!ignoreGates){const g=gateAt(x,y,nx,ny);if(g&&!gateOpen(g))continue}
+    out.push([nx,ny])}
+  return out;
+}
+function bfs(sx,sy,ignoreGates){
+  const dist={},prev={},q=[[sx,sy]];dist[key2(sx,sy)]=0;
+  while(q.length){const[x,y]=q.shift();for(const[nx,ny]of neighbors(x,y,ignoreGates)){
+    if(dist[key2(nx,ny)]===undefined){dist[key2(nx,ny)]=dist[key2(x,y)]+1;prev[key2(nx,ny)]=[x,y];q.push([nx,ny])}}}
+  return{dist,prev};
+}
+function pathTo(tx,ty){const{prev,dist}=bfs(hero.x,hero.y,false);if(dist[key2(tx,ty)]===undefined)return[];
+  const p=[];let cur=[tx,ty];while(!(cur[0]===hero.x&&cur[1]===hero.y)){p.unshift(cur);cur=prev[key2(cur[0],cur[1])];if(!cur)return[]}return p}
+function setup(lv,seed){
+  level=lv;const L=LEVELS[lv];W=L.w;H=L.h;const rng=mulberry32(seed);
+  cells=genMaze(W,H,rng);start={x:0,y:H-1};hero={...start};
+  const{dist}=bfs(start.x,start.y,true);
+  const byFar=Object.keys(dist).map(k=>{const[x,y]=k.split(",").map(Number);return{x,y,d:dist[k]}}).sort((a,b)=>b.d-a.d);
+  portal={x:byFar[0].x,y:byFar[0].y};
+  // 3 keys: farthest-point spread, away from start & portal
+  keys=[];const cand=byFar.filter(c=>c.d>=Math.floor(byFar[0].d*0.35)&&!(c.x===portal.x&&c.y===portal.y));
+  for(let i=0;i<3;i++){let best=null,bs=-1;
+    for(const c of cand){if(keys.some(k=>k.x===c.x&&k.y===c.y))continue;
+      let md=Math.min(...keys.map(k=>Math.abs(k.x-c.x)+Math.abs(k.y-c.y)),Math.abs(portal.x-c.x)+Math.abs(portal.y-c.y),99);
+      const s=c.d+md*3+rng()*2;if(s>bs){bs=s;best=c}}
+    keys.push({x:best.x,y:best.y,got:false})}
+  // gates: interior open passages, spread out, not next to start/portal/keys
+  gates=[];const passages=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(x<W-1&&!cells[y][x].walls[1])passages.push({x,y,nx:x+1,ny:y});
+    if(y<H-1&&!cells[y][x].walls[2])passages.push({x,y,nx:x,ny:y+1})}
+  passages.sort(()=>rng()-0.5);
+  const special=[start,portal,...keys];
+  for(const p of passages){if(gates.length>=4)break;
+    if(special.some(s=>Math.abs(s.x-p.x)+Math.abs(s.y-p.y)<=1||Math.abs(s.x-p.nx)+Math.abs(s.y-p.ny)<=1))continue;
+    if(gates.some(g=>Math.abs(g.x-p.x)+Math.abs(g.y-p.y)<3))continue;
+    gates.push({...p,group:gates.length%2})}
+  // sprites: patrol between two distant points
+  sprites=[];const mid=cand.filter(c=>c.d>=5);
+  for(let i=0;i<L.sprites;i++){const a=mid[Math.floor(rng()*mid.length)];
+    const d2=bfs(a.x,a.y,true).dist;
+    const far=Object.keys(d2).map(k=>{const[x,y]=k.split(",").map(Number);return{x,y,d:d2[k]}}).filter(c=>c.d>=6&&c.d<=11).sort(()=>rng()-0.5)[0]||a;
+    // build route a->far ignoring gates
+    const{prev}=bfs(a.x,a.y,true);const route=[];let cur=[far.x,far.y];
+    while(cur&&!(cur[0]===a.x&&cur[1]===a.y)){route.unshift(cur);cur=prev[key2(cur[0],cur[1])]}route.unshift([a.x,a.y]);
+    sprites.push({x:a.x,y:a.y,route,idx:Math.floor(rng()*route.length),dir:1})}
+  steps=0;hearts=3;score=0;seconds=0;gatePhase=0;explored=new Set();hintPath=[];walkQueue=[];invuln=0;
+  markExplored();updateHUD();draw();
+}
+function markExplored(){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=hero.x+dx,y=hero.y+dy;
+  if(x>=0&&y>=0&&x<W&&y<H)explored.add(key2(x,y))}}
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function keysGot(){return keys.filter(k=>k.got).length}
+function updateHUD(){
+  $("steps").textContent=steps;$("timer").textContent=fmt(seconds);$("score").textContent=totalScore+score;
+  $("levelPill").textContent="LEVEL "+(level+1)+" · "+LEVELS[level].name;
+  $("hearts").innerHTML=[0,1,2].map(i=>i<hearts?"♥":'<span class="lost">♥</span>').join("");
+  keys.forEach((k,i)=>$("k"+i).className="keyIcon"+(k.got?" got":""));
+  const open=keysGot()===3,ps=$("portalState");
+  ps.textContent=open?"✦ PORTAL OPEN!":"🔒 PORTAL LOCKED";ps.className=open?"open":"";ps.id="portalState";
+  const left=GATE_PERIOD-(steps%GATE_PERIOD);
+  $("gateBar").style.width=(left/GATE_PERIOD*100)+"%";
+  $("gateText").textContent="Gates turn in "+left+" step"+(left===1?"":"s")+" — gold gates OPEN, barred gates CLOSED";
+}
+function banner(txt,sticky){const b=$("banner");b.textContent=txt;b.classList.add("show");
+  clearTimeout(b._t);if(!sticky)b._t=setTimeout(()=>b.classList.remove("show"),1900)}
+function tryMove(dx,dy){
+  if(!playing)return false;
+  const nx=hero.x+dx,ny=hero.y+dy;if(nx<0||ny<0||nx>=W||ny>=H)return false;
+  const wi=dy===-1?0:dx===1?1:dy===1?2:3;
+  if(cells[hero.y][hero.x].walls[wi]){bump();return false}
+  const g=gateAt(hero.x,hero.y,nx,ny);
+  if(g&&!gateOpen(g)){banner("🚪 SUN GATE CLOSED — turns in "+(GATE_PERIOD-(steps%GATE_PERIOD))+" steps");bump();return false}
+  hero.x=nx;hero.y=ny;steps++;markExplored();
+  if(steps%GATE_PERIOD===0){gatePhase=1-gatePhase;banner("☀ SUN GATES TURNED! ☀")}
+  for(const k of keys)if(!k.got&&k.x===hero.x&&k.y===hero.y){k.got=true;score+=300;banner("☀ SUN-KEY "+keysGot()+" OF 3 COLLECTED! ☀");
+    if(keysGot()===3)setTimeout(()=>banner("✦ PORTAL UNLOCKED — GO! ✦"),1950)}
+  moveSprites();checkSpriteHit();
+  if(hero.x===portal.x&&hero.y===portal.y){if(keysGot()===3){winLevel();return true}
+    else banner("🔒 LOCKED — collect "+(3-keysGot())+" more sun-key"+(3-keysGot()===1?"":"s"))}
+  updateHUD();draw();return true;
+}
+let bumpT=0;function bump(){bumpT=Date.now();draw()}
+function moveSprites(){for(const s of sprites){if(s.route.length<2)continue;
+  s.idx+=s.dir;if(s.idx>=s.route.length-1){s.idx=s.route.length-1;s.dir=-1}
+  if(s.idx<=0){s.idx=0;s.dir=1}
+  s.x=s.route[s.idx][0];s.y=s.route[s.idx][1]}}
+function checkSpriteHit(){
+  if(invuln>0){invuln--;return}
+  if(sprites.some(s=>s.x===hero.x&&s.y===hero.y)){
+    hearts--;walkQueue=[];banner(hearts>0?"🌵 OUCH! THORN SPRITE — "+hearts+" heart"+(hearts===1?"":"s")+" left":"🌵 OUT OF HEARTS!");
+    hero={...start};markExplored();invuln=3;
+    if(hearts<=0){playing=false;setTimeout(()=>{setup(level,seedBase+level*977+Date.now()%100000);playing=true;banner("↻ NEW GARDEN — TRY AGAIN!")},1600)}
+  }
+}
+function winLevel(){
+  playing=false;clearInterval(timerId);
+  const timeBonus=Math.max(0,600-seconds*3),stepBonus=Math.max(0,500-steps*2);
+  score+=500+timeBonus+stepBonus+hearts*150;totalScore+=score;score=0;
+  const stars=hearts===3&&steps<=W*H*1.15?3:(hearts>=2?2:1);
+  $("winTitle").innerHTML=level===2?'YOU <span class="gold">CONQUERED THE SPIRE!</span>':'YOU <span class="gold">ESCAPED!</span>';
+  $("winStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+  $("winTag").textContent="Level "+(level+1)+" · "+LEVELS[level].name+" cleared with all 3 sun-keys!";
+  $("wScore").textContent=totalScore;$("wSteps").textContent=steps;$("wTime").textContent=fmt(seconds);
+  $("wHearts").textContent="♥".repeat(hearts)+"♡".repeat(3-hearts);
+  $("nextBtn").textContent=level===2?"▶ PLAY AGAIN FROM LEVEL 1":"NEXT GARDEN ▶";
+  $("winOverlay").classList.remove("hidden");updateHUD();draw();
+}
+function startLevel(lv,seed){setup(lv,seed);playing=true;
+  clearInterval(timerId);timerId=setInterval(()=>{if(playing){seconds++;$("timer").textContent=fmt(seconds)}},1000);
+  $("titleOverlay").classList.add("hidden");$("winOverlay").classList.add("hidden");updateHUD();draw()}
+/* ---------- drawing ---------- */
+const cv=$("maze"),ctx=cv.getContext("2d");
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function draw(){
+  const cw=cv.width,ch=cv.height;ctx.clearRect(0,0,cw,ch);
+  const sky=ctx.createLinearGradient(0,0,0,ch);sky.addColorStop(0,"#aee6ff");sky.addColorStop(.55,"#e8fbff");sky.addColorStop(1,"#fff3cf");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,cw,ch);
+  // sun + clouds
+  ctx.fillStyle="#ffcf3f";ctx.beginPath();ctx.arc(cw-58,52,34,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(255,183,3,.55)";ctx.lineWidth=6;
+  for(let i=0;i<8;i++){const a=i*Math.PI/4+animT*.0004;ctx.beginPath();
+    ctx.moveTo(cw-58+Math.cos(a)*42,52+Math.sin(a)*42);ctx.lineTo(cw-58+Math.cos(a)*56,52+Math.sin(a)*56);ctx.stroke()}
+  ctx.fillStyle="rgba(255,255,255,.92)";
+  for(const[cx,cy,s]of[[110,44,1],[330,30,.7],[620,48,.85]]){ctx.beginPath();
+    ctx.ellipse(cx,cy,52*s,20*s,0,0,7);ctx.ellipse(cx+34*s,cy+4,38*s,16*s,0,0,7);ctx.ellipse(cx-36*s,cy+5,34*s,15*s,0,0,7);ctx.fill()}
+  const pad=26,aw=cw-pad*2,ah=ch-pad*2-8,cell=Math.min(aw/W,ah/H);
+  const ox=(cw-cell*W)/2,oy=(ch-cell*H)/2+6,wall=Math.max(9,cell*.20);
+  cv._geo={ox,oy,cell};
+  // lawn base
+  ctx.fillStyle="#8ede7a";rr(ox-14,oy-14,cell*W+28,cell*H+28,22);ctx.fill();
+  ctx.fillStyle="#a5ec8d";rr(ox-7,oy-7,cell*W+14,cell*H+14,17);ctx.fill();
+  // paths
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    ctx.fillStyle=(x+y)%2?"#fff6da":"#ffefc2";
+    ctx.fillRect(ox+x*cell,oy+y*cell,cell,cell);
+    ctx.fillStyle="rgba(214,178,106,.35)";
+    ctx.beginPath();ctx.ellipse(ox+(x+.5)*cell,oy+(y+.62)*cell,cell*.20,cell*.09,0,0,7);ctx.fill();
+  }
+  // hint path
+  if(hintPath.length&&Date.now()<hintUntil){ctx.fillStyle="#ff5da2";
+    for(const[hx,hy]of hintPath){ctx.beginPath();ctx.arc(ox+(hx+.5)*cell,oy+(hy+.5)*cell,cell*.11,0,7);ctx.fill()}}
+  // portal
+  drawPortal(ox+(portal.x+.5)*cell,oy+(portal.y+.5)*cell,cell);
+  // keys
+  for(const k of keys)if(!k.got)drawKey(ox+(k.x+.5)*cell,oy+(k.y+.5)*cell,cell);
+  // hedges (walls)
+  ctx.lineCap="round";
+  const hedge=(x1,y1,x2,y2)=>{ctx.strokeStyle="#1e7a34";ctx.lineWidth=wall+5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    ctx.strokeStyle="#2fa84f";ctx.lineWidth=wall;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    ctx.strokeStyle="#57c96b";ctx.lineWidth=wall*.42;ctx.beginPath();ctx.moveTo(x1,y1-wall*.14);ctx.lineTo(x2,y2-wall*.14);ctx.stroke()};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=cells[y][x],X=ox+x*cell,Y=oy+y*cell;
+    if(c.walls[0])hedge(X,Y,X+cell,Y);
+    if(c.walls[3])hedge(X,Y,X,Y+cell);
+    if(y===H-1&&c.walls[2])hedge(X,Y+cell,X+cell,Y+cell);
+    if(x===W-1&&c.walls[1])hedge(X+cell,Y,X+cell,Y+cell);}
+  // flowers on hedges (deterministic)
+  const fr=mulberry32(42+level);
+  for(let i=0;i<W*H;i++){const fx=ox+fr()*cell*W,fy=oy+fr()*cell*H;
+    ctx.fillStyle=["#ff8fab","#ffd166","#ffffff","#c77dff"][i%4];
+    ctx.beginPath();ctx.arc(fx,fy,3.2,0,7);ctx.fill()}
+  // gates on top of passages
+  for(const g of gates)drawGate(g,ox,oy,cell);
+  // sprites + hero
+  for(const s of sprites)drawSprite(ox+(s.x+.5)*cell,oy+(s.y+.5)*cell,cell);
+  drawHero(ox+(hero.x+.5)*cell,oy+(hero.y+.5)*cell,cell);
+  drawChart();
+}
+function drawKey(cx,cy,cell){
+  const bob=Math.sin(animT*.005+cx)*cell*.05,r=cell*.30;
+  ctx.save();ctx.translate(cx,cy+bob);
+  ctx.fillStyle="rgba(255,207,63,.4)";ctx.beginPath();ctx.arc(0,0,r*1.45,0,7);ctx.fill();
+  ctx.strokeStyle="#f39c12";ctx.lineWidth=cell*.07;
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.75,Math.sin(a)*r*.75);ctx.lineTo(Math.cos(a)*r*1.12,Math.sin(a)*r*1.12);ctx.stroke()}
+  const g=ctx.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,"#fff3a6");g.addColorStop(1,"#ffb703");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*.78,0,7);ctx.fill();
+  ctx.strokeStyle="#b9770e";ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle="#7a4d00";ctx.font="900 "+(cell*.34)+"px Trebuchet MS";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("☀",0,1);
+  ctx.restore();
+}
+function drawPortal(cx,cy,cell){
+  const open=keysGot()===3,r=cell*.40,pulse=1+Math.sin(animT*.006)*.06;
+  ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle=open?"rgba(0,184,217,.30)":"rgba(120,130,140,.25)";ctx.beginPath();ctx.arc(0,0,r*1.35*pulse,0,7);ctx.fill();
+  for(let i=0;i<3;i++){ctx.strokeStyle=open?["#00b8d9","#48dbfb","#1dd1a1"][i]:["#95a5a6","#b2bec3","#7f8c8d"][i];
+    ctx.lineWidth=cell*.075;ctx.beginPath();ctx.arc(0,0,r*(1-i*.24),animT*.001*(i%2? -1:1)+i,animT*.001*(i%2?-1:1)+i+4.4);ctx.stroke()}
+  ctx.fillStyle=open?"#e0fbff":"#dfe6e9";ctx.beginPath();ctx.arc(0,0,r*.30,0,7);ctx.fill();
+  ctx.font=(cell*.34)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(open?"✦":"🔒",0,1);
+  ctx.fillStyle=open?"#0077b6":"#636e72";ctx.font="900 "+Math.max(11,cell*.20)+"px Trebuchet MS";
+  ctx.fillText(open?"EXIT OPEN":"EXIT",0,r*1.32);
+  ctx.restore();
+}
+function drawGate(g,ox,oy,cell){
+  const open=gateOpen(g);
+  const x1=ox+(g.x+.5)*cell,y1=oy+(g.y+.5)*cell,x2=ox+(g.nx+.5)*cell,y2=oy+(g.ny+.5)*cell;
+  const mx=(x1+x2)/2,my=(y1+y2)/2,vert=g.nx!==g.x; // passage crosses vertical boundary
+  ctx.save();ctx.translate(mx,my);if(!vert)ctx.rotate(Math.PI/2);
+  const w=cell*.16,h=cell*.96;
+  if(open){ctx.fillStyle="rgba(255,207,63,.35)";rr(-w*1.5,-h/2,w*3,h,8);ctx.fill();
+    ctx.strokeStyle="#ffb703";ctx.lineWidth=5;ctx.setLineDash([8,7]);
+    ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(0,h/2);ctx.stroke();ctx.setLineDash([]);
+  }else{ctx.fillStyle="#8a5a00";rr(-w,-h/2,w*2,h,7);ctx.fill();
+    ctx.fillStyle="#ffcf3f";for(let i=-2;i<=2;i++)ctx.fillRect(-w+2,i*h/5-3,w*2-4,6);
+    ctx.strokeStyle="#6b4300";ctx.lineWidth=3;rr(-w,-h/2,w*2,h,7);ctx.stroke();}
+  ctx.fillStyle=open?"#ffb703":"#fff3a6";ctx.beginPath();ctx.arc(0,0,cell*.17,0,7);ctx.fill();
+  ctx.strokeStyle="#b9770e";ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle="#7a4d00";ctx.font="900 "+(cell*.22)+"px Trebuchet MS";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("☀",0,1);
+  ctx.restore();
+}
+function drawSprite(cx,cy,cell){
+  const r=cell*.34,bob=Math.sin(animT*.008+cx*2)*cell*.04;
+  ctx.save();ctx.translate(cx,cy+bob);
+  ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(0,r*1.05,r*.9,r*.28,0,0,7);ctx.fill();
+  ctx.fillStyle="#6c3483"; // thorns
+  for(let i=0;i<10;i++){const a=i*Math.PI/5;ctx.beginPath();
+    ctx.moveTo(Math.cos(a-.16)*r*.8,Math.sin(a-.16)*r*.8);ctx.lineTo(Math.cos(a)*r*1.3,Math.sin(a)*r*1.3);ctx.lineTo(Math.cos(a+.16)*r*.8,Math.sin(a+.16)*r*.8);ctx.fill()}
+  const g=ctx.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r);g.addColorStop(0,"#c77dff");g.addColorStop(1,"#7d3c98");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+  ctx.strokeStyle="#4a235a";ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-r*.34,-r*.12,r*.24,0,7);ctx.arc(r*.34,-r*.12,r*.24,0,7);ctx.fill();
+  ctx.fillStyle="#2d0a3e";ctx.beginPath();ctx.arc(-r*.30,-r*.08,r*.11,0,7);ctx.arc(r*.38,-r*.08,r*.11,0,7);ctx.fill();
+  ctx.strokeStyle="#2d0a3e";ctx.lineWidth=3.4;ctx.beginPath(); // angry brows + jagged mouth
+  ctx.moveTo(-r*.55,-r*.48);ctx.lineTo(-r*.14,-r*.30);ctx.moveTo(r*.55,-r*.48);ctx.lineTo(r*.14,-r*.30);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(-r*.4,r*.42);
+  for(let i=0;i<4;i++){ctx.lineTo(-r*.4+(i+.5)*r*.2,r*.62);ctx.lineTo(-r*.4+(i+1)*r*.2,r*.42)}ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function drawHero(cx,cy,cell){
+  const s=cell,bob=Math.sin(animT*.006)*s*.03;
+  const shake=Date.now()-bumpT<180?Math.sin(Date.now()*.09)*3:0;
+  ctx.save();ctx.translate(cx+shake,cy+bob);
+  ctx.fillStyle="rgba(255,207,63,.45)";ctx.beginPath();ctx.arc(0,0,s*.46,0,7);ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.20)";ctx.beginPath();ctx.ellipse(0,s*.42,s*.30,s*.09,0,0,7);ctx.fill();
+  // legs + boots
+  ctx.fillStyle="#38618c";ctx.fillRect(-s*.17,s*.20,s*.13,s*.20);ctx.fillRect(s*.05,s*.20,s*.13,s*.20);
+  ctx.fillStyle="#7a4d00";rr(-s*.20,s*.37,s*.18,s*.09,4);ctx.fill();rr(s*.03,s*.37,s*.18,s*.09,4);ctx.fill();
+  // tunic
+  const g=ctx.createLinearGradient(0,-s*.1,0,s*.3);g.addColorStop(0,"#ff9f43");g.addColorStop(1,"#ee5a24");
+  ctx.fillStyle=g;rr(-s*.26,-s*.08,s*.52,s*.36,s*.10);ctx.fill();
+  ctx.strokeStyle="#b23c17";ctx.lineWidth=3;rr(-s*.26,-s*.08,s*.52,s*.36,s*.10);ctx.stroke();
+  ctx.fillStyle="#ffcf3f";ctx.beginPath();ctx.arc(0,s*.10,s*.085,0,7);ctx.fill(); // sun badge
+  // arms
+  ctx.strokeStyle="#f2b183";ctx.lineWidth=s*.11;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-s*.26,s*.0);ctx.lineTo(-s*.40,s*.20);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(s*.26,s*.0);ctx.lineTo(s*.40,-s*.14);ctx.stroke(); // waving arm
+  // head
+  ctx.fillStyle="#ffd9b3";ctx.beginPath();ctx.arc(0,-s*.26,s*.235,0,7);ctx.fill();
+  ctx.strokeStyle="#d99a5b";ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle="#5b3a1e";ctx.beginPath();ctx.arc(0,-s*.33,s*.235,Math.PI*1.02,Math.PI*1.98);ctx.fill(); // hair
+  // sun hat
+  ctx.fillStyle="#ffcf3f";ctx.beginPath();ctx.ellipse(0,-s*.42,s*.36,s*.10,0,0,7);ctx.fill();
+  ctx.fillStyle="#ffb703";ctx.beginPath();ctx.ellipse(0,-s*.47,s*.20,s*.13,0,Math.PI,0);ctx.fill();
+  ctx.strokeStyle="#b9770e";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,-s*.42,s*.36,s*.10,0,0,7);ctx.stroke();
+  // face
+  ctx.fillStyle="#263238";ctx.beginPath();ctx.arc(-s*.085,-s*.26,s*.028,0,7);ctx.arc(s*.085,-s*.26,s*.028,0,7);ctx.fill();
+  ctx.strokeStyle="#263238";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-s*.20,s*.085,.15*Math.PI,.85*Math.PI);ctx.stroke();
+  ctx.fillStyle="rgba(255,120,140,.55)";ctx.beginPath();ctx.arc(-s*.16,-s*.19,s*.045,0,7);ctx.arc(s*.16,-s*.19,s*.045,0,7);ctx.fill();
+  ctx.restore();
+}
+function drawChart(){
+  const c=$("chart"),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);
+  const cell=Math.min((c.width-16)/W,(c.height-10)/H),ox=(c.width-cell*W)/2,oy=(c.height-cell*H)/2;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    g.fillStyle=explored.has(key2(x,y))?"#57c96b":"#e3ecd9";
+    g.fillRect(ox+x*cell+1,oy+y*cell+1,cell-2,cell-2)}
+  g.fillStyle="#00b8d9";g.beginPath();g.arc(ox+(portal.x+.5)*cell,oy+(portal.y+.5)*cell,cell*.34,0,7);g.fill();
+  g.fillStyle="#ffb703";for(const k of keys)if(!k.got){g.beginPath();g.arc(ox+(k.x+.5)*cell,oy+(k.y+.5)*cell,cell*.30,0,7);g.fill()}
+  g.fillStyle="#ee5a24";g.strokeStyle="#fff";g.lineWidth=3;
+  g.beginPath();g.arc(ox+(hero.x+.5)*cell,oy+(hero.y+.5)*cell,cell*.40,0,7);g.fill();g.stroke();
+}
+/* ---------- input ---------- */
+const DIRS={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+addEventListener("keydown",e=>{const d=DIRS[e.code];if(d){e.preventDefault();walkQueue=[];tryMove(d[0],d[1])}
+  if(e.code==="Enter"&&!$("titleOverlay").classList.contains("hidden"))startLevel(0,seedBase)});
+document.querySelectorAll("#dpad button").forEach(b=>b.onclick=()=>{const[dx,dy]=b.dataset.dir.split(",").map(Number);walkQueue=[];tryMove(dx,dy)});
+cv.addEventListener("click",e=>{
+  if(!playing||!cv._geo)return;const r=cv.getBoundingClientRect();
+  const px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
+  const{ox,oy,cell}=cv._geo,tx=Math.floor((px-ox)/cell),ty=Math.floor((py-oy)/cell);
+  if(tx<0||ty<0||tx>=W||ty>=H)return;
+  walkQueue=pathTo(tx,ty);
+  if(!walkQueue.length&&!(tx===hero.x&&ty===hero.y))banner("🚪 No open path there — gates turn soon!");
+  clearInterval(walkTimer);
+  walkTimer=setInterval(()=>{if(!walkQueue.length||!playing){clearInterval(walkTimer);return}
+    const[nx,ny]=walkQueue[0];if(tryMove(nx-hero.x,ny-hero.y))walkQueue.shift();else{walkQueue=[];clearInterval(walkTimer)}},190);
+});
+$("playBtn").onclick=()=>startLevel(0,seedBase);
+$("restartBtn").onclick=()=>startLevel(level,seedBase+level*977+Math.floor(Math.random()*100000));
+$("againBtn").onclick=()=>startLevel(level,seedBase+level*977+Math.floor(Math.random()*100000));
+$("nextBtn").onclick=()=>{if(level===2){totalScore=0;startLevel(0,seedBase)}else startLevel(level+1,seedBase+(level+1)*977)};
+$("hintBtn").onclick=()=>{const target=keys.find(k=>!k.got)||portal;
+  const{prev,dist}=bfs(hero.x,hero.y,true);hintPath=[];let cur=[target.x,target.y];
+  while(cur&&!(cur[0]===hero.x&&cur[1]===hero.y)){hintPath.unshift(cur);cur=prev[key2(cur[0],cur[1])]}
+  hintUntil=Date.now()+4000;banner("★ Follow the pink dots!");draw()};
+(function loop(t){animT=t||0;if(playing||!$("titleOverlay").classList.contains("hidden")===false)draw();requestAnimationFrame(loop)})(0);
+/* ---------- screenshot staging (#shot=title|level1|level3|win) ---------- */
+function stage(){
+  const shot=(location.hash.match(/shot=(\w+)/)||[])[1];
+  if(!shot){setup(0,seedBase);return}
+  if(shot==="title"){setup(0,seedBase);playing=false;draw();return}
+  if(shot==="level1"){startLevel(0,seedBase);
+    const t=keys[0],{prev}=bfs(hero.x,hero.y,true),route=[];let cur=[t.x,t.y];
+    while(cur&&!(cur[0]===hero.x&&cur[1]===hero.y)){route.unshift(cur);cur=prev[key2(cur[0],cur[1])]}
+    const upto=Math.min(7,Math.max(1,route.length-2));
+    for(let i=0;i<upto;i++){hero={x:route[i][0],y:route[i][1]};markExplored()}
+    steps=upto;sprites.forEach(sp=>{if(sp.x===hero.x&&sp.y===hero.y){sp.idx=(sp.idx+3)%sp.route.length;sp.x=sp.route[sp.idx][0];sp.y=sp.route[sp.idx][1]}});
+    seconds=42;updateHUD();draw();return}
+  if(shot==="level3"){totalScore=2450;startLevel(2,seedBase+2*977);
+    // explore widely: teleport-tour marks chart, collect 2 keys, land mid-maze, gates just turned
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if((x*7+y*13)%5!==0)explored.add(key2(x,y));
+    keys[0].got=true;keys[1].got=true;score=600;steps=36;gatePhase=1;seconds=118;hearts=3;
+    hero={x:Math.floor(W/2),y:Math.floor(H/2)};
+    if((hero.x===portal.x&&hero.y===portal.y)||keys.some(k=>!k.got&&k.x===hero.x&&k.y===hero.y)||sprites.some(sp=>sp.x===hero.x&&sp.y===hero.y))hero={x:Math.floor(W/2)-2,y:Math.floor(H/2)+1};
+    sprites.forEach(sp=>{if(sp.x===portal.x&&sp.y===portal.y){sp.idx=(sp.idx+4)%sp.route.length;sp.x=sp.route[sp.idx][0];sp.y=sp.route[sp.idx][1]}});
+    markExplored();
+    banner("☀ SUN GATES TURNED! ☀",true);updateHUD();draw();return}
+  if(shot==="win"){totalScore=0;startLevel(2,seedBase+2*977);
+    keys.forEach(k=>k.got=true);steps=74;seconds=156;hearts=3;score=900;hero={...portal};
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)explored.add(key2(x,y));
+    winLevel();draw();return}
+  setup(0,seedBase);
+}
+stage();
+</script></body></html>
