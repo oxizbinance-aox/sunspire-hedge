@@ -1,5 +1,10 @@
 # ☀ SUNSPIRE HEDGE — Daylight Maze of the Turning Sun Gates
 
+[![make.fun · best-maze-game-20261212-1200](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![rank](https://make.fun/badge/best-maze-game-20261212-1200/oxizbinance-aox/sunspire-hedge/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![reward](https://make.fun/badge/best-maze-game-20261212-1200/oxizbinance-aox/sunspire-hedge/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+
+
 A bright, cheerful daylight maze adventure in a single self-contained HTML file.
 No network, no external assets, no build step — just open it and play.
 
