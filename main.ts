@@ -105,7 +105,7 @@ function selfTest() {
   process.exit(fail ? 1 : 0);
 }
 
-if (process.argv.includes("--self-test")) {
+if (!process.argv.includes("--serve") && !process.argv.includes("--port")) {
   selfTest();
 } else {
   const portArg = process.argv.indexOf("--port");
